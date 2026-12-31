@@ -500,7 +500,7 @@ const CK=['CCCD, bằng lái và giấy tờ xe','Mã vé cáp treo đã lưu �
 $('chk').innerHTML=CK.map((s,i)=>`<label><input type="checkbox" id="ck${i}" ${ck[i]?'checked':''}><span>${s}</span></label>`).join('');
 $('chk').onchange=e=>{ck[e.target.id.slice(2)]=e.target.checked;save('tn-check',ck)};
 // lịch chung: dán địa chỉ Firebase Realtime Database vào DB, xem README
-{const DB='',ok=/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(DB);
+{const DB='https://tay-ninh-c64d7-default-rtdb.asia-southeast1.firebasedatabase.app',ok=/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(DB);
 if(ok){$('team').hidden=false;let rows={},edit=null,ready=false;
 const note=(m,undo)=>{$('tn').textContent=m;if(undo){const b=document.createElement('button');b.textContent='Hoàn tác';b.onclick=()=>send(undo.id,undo.v,'Đã khôi phục.');$('tn').append(b)}};
 const good=v=>v&&typeof v.time==='string'&&/^[0-2]\d:[0-5]\d$/.test(v.time)&&typeof v.text==='string'&&typeof v.by==='string';
