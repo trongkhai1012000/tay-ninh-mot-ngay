@@ -27,6 +27,7 @@ button,.map{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;cursor:poi
 .ctl .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center}
 #play{background:#ffd02e;color:#1d2140;border:0;border-radius:10px;padding:0 18px;min-width:122px}
 #snd{display:none}#tap{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:#ffd02e;color:#1d2140;font-weight:700;padding:10px 18px;border-radius:12px;white-space:nowrap;pointer-events:none;z-index:2}#tap[hidden]{display:none}
+#board{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;background:#ffd02e;color:#1d2140;border:4px solid #1d2140;border-radius:20px;font:800 34px/1 "Baloo 2",sans-serif;padding:16px 38px 9px;white-space:nowrap}#board:hover{background:#ffe07a}#board:active{transform:translateX(-50%) scale(.96)}#board[hidden],#board:not([hidden])~#hint{display:none}
 #seek{width:100%;height:44px;margin:0;accent-color:#ffd02e}
 #mv{width:min(100%,356px);height:200px;border-radius:10px;overflow:hidden;background:#000}#mv[hidden]{display:none}#mv iframe{display:block;width:100%;height:100%;border:0}
 #credit{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
@@ -61,7 +62,7 @@ footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
 @media(max-width:760px){#plan li{grid-template-columns:minmax(0,1fr)}.t small{display:inline;margin-left:10px}.cost{grid-template-columns:minmax(0,1fr)}#clock{font-size:36px}}
 </style></head><body>
 <header class="band sun"><div class="in"><h1>Tây Ninh một ngày, ăn năm chặng</h1><p>Thứ Bảy 16/1/2027, tám đứa từ TP.HCM: ăn local từ bánh canh sáng tới chợ đêm, hoàng hôn dâng đăng trên núi Bà Đen.</p></div></header>
-<div id="stage" role="group" aria-label="Hoạt cảnh 3D chuyến đi"><svg id="sv" role="img" aria-label="Hoạt cảnh chuyến đi: xe rời Sài Gòn, ghé Trảng Bàng, Tòa Thánh, rồi cáp treo lên núi Bà Đen lúc hoàng hôn"></svg><div id="clock">07:00</div><div id="tap" role="status" hidden></div></div>
+<div id="stage" role="group" aria-label="Hoạt cảnh 3D chuyến đi"><svg id="sv" role="img" aria-label="Hoạt cảnh chuyến đi: xe rời Sài Gòn, ghé Trảng Bàng, Tòa Thánh, rồi cáp treo lên núi Bà Đen lúc hoàng hôn"></svg><div id="clock">07:00</div><div id="tap" role="status" hidden></div><button id="board" hidden>Lên xe</button></div>
 <div class="ctl"><div class="in"><button id="play">Tạm dừng</button><button id="snd" aria-pressed="false" hidden>Bật âm thanh</button><input id="seek" type="range" min="420" max="1390" value="420" aria-label="Kéo để xem từng giờ trong ngày"><p id="cap"></p></div></div>
 
 <section class="band"><div class="in"><h2>Chốt ba việc này trước</h2><div class="must">
@@ -420,16 +421,19 @@ function make3(){
    const a=gang[(i*5+4)%8].g.position;if(stop)V.set(crew3.position.x+a.x*crew3.scale.x,crew3.position.y+3.65*crew3.scale.y,crew3.position.z+a.z);else if(up)V.copy(cabin.position).add(V2.set(0,.5,0));else V.set(x-(home?-1:1),3.1,3.4);V.project(cam);const bw=say.offsetWidth/2+8;say.style.left=Math.max(bw,Math.min(W-bw,(V.x*.5+.5)*W))+'px';say.style.top=Math.max(118,Math.min(Hh-20,(-V.y*.5+.5)*Hh))+'px'}say.style.opacity=ok?1:0;
  }}
 
-window.__shot=(tt,w)=>{on=true;t=tt;clockW=w;draw();on=false};const lab=()=>$('play').textContent=on?'Tạm dừng':t>=1390?'Xem lại':'Chạy tiếp';
+window.__shot=(tt,w)=>{on=true;t=tt;clockW=w;draw();on=false};const lab=()=>$('play').textContent=on?'Tạm dừng':!$('board').hidden?'Bắt đầu':t>=1390?'Xem lại':'Chạy tiếp';
 function tick(now){if(!on)return;const d=Math.max(0,Math.min(60,now-last));last=now;clockW+=d/1000;t+=rate(t)*d;if(t>=1390){t=1390;on=false;lab()}draw();requestAnimationFrame(tick)}
-const run=v=>{if(on===v)return;on=v;if(v){if(t>=1390){t=420;cx=null;V3first=true}last=performance.now();requestAnimationFrame(tick)}lab()};
-$('play').onclick=()=>{if(!on&&!sound)setTimeout(()=>{if(on&&!sound)$('snd').click()},0);run(!on)};$('seek').oninput=e=>{run(false);t=+e.target.value;draw(1);lab()};
+const ungate=()=>{$('board').hidden=true};
+// màn hình chờ: cả nhóm vẫy tay, bấm Lên xe thì phim và nhạc cùng bắt đầu
+const idle=n=>{if($('board').hidden||on)return;clockW=n/1000;draw();requestAnimationFrame(idle)};
+const run=v=>{if(on===v)return;on=v;if(v)ungate();if(v){if(t>=1390){t=420;cx=null;V3first=true}last=performance.now();requestAnimationFrame(tick)}lab()};
+$('play').onclick=()=>{if(!on&&!sound)setTimeout(()=>{if(on&&!sound)$('snd').click()},0);run(!on)};$('seek').oninput=e=>{run(false);ungate();t=+e.target.value;draw(1);lab()};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;t=P[b.dataset.i][0]+3;draw(1);$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});if(!calm)run(true)};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;t=P[b.dataset.i][0]+3;draw(1);$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});if(!calm){if(sound)run(true);else $('snd').click()}};
 const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting});io.observe($('stage'));
 try{V3=make3()}catch(e){V3=null;sv.style.display='';$('stage').querySelectorAll('canvas,#say,#hint').forEach(n=>n.remove())}
 const ro=new ResizeObserver(()=>draw(1));ro.observe($('stage'));
-if(calm){t=1125;draw(1);lab()}else run(true);
+if(calm){t=1125;draw(1);lab()}else{$('board').hidden=false;$('board').onclick=()=>$('snd').click();lab();requestAnimationFrame(idle)}
 
 const F=[['Trảng Bàng, buổi sáng',[['Bánh canh Út Huệ','Bánh canh, bánh tráng phơi sương','88 Nguyễn Văn Rốp, 35.000–60.000đ, 6:00–21:00'],['Bánh canh Năm Dung','Bánh canh nước trong, nhiều topping','90–91 Nguyễn Văn Rốp'],['Bánh canh Hoàng Minh','Tiện đường, ngay quốc lộ','38 Quốc lộ 22']]],
 ['Hòa Thành, buổi trưa',[['Bò tơ Năm Sánh','Bò tơ nướng, cuốn rau rừng','Hỏi giá theo phần trước khi gọi'],['Chợ Long Hoa','Bánh tráng trộn, chè, bánh bò','Bánh tráng ở khu cửa số 3, 10.000–20.000đ/món'],['Cô Sương quán','Thực đơn nhiều món, giá mềm','33 Châu Văn Liêm'],['ChipTea','Bánh tráng, sữa chiên, phô mai que, mì cay','340 Lý Thường Kiệt (có nơi ghi 349 Lạc Long Quân), 10.000–120.000đ']]],
@@ -484,7 +488,6 @@ const metro=setInterval(()=>{if(own){const pl=sound&&on&&!document.hidden;if(pl&
  go(bus.road,mv?.3:0);go(bus.motor,mv?.12:0);go(bus.crowd,eat?.09:t>969&&t<1142?.035:0);go(bus.wind,t>944&&t<1163?.12:0);
  const len=(t>=612&&t<755)||(t>=1050&&t<1175)?.27:.19;if(nextT<now)nextT=now+.05;while(nextT<now+.22){step(nextT);nextT+=len}},70);
 $('snd').onclick=()=>{try{if(!A)setup();A.resume();sound=!sound}catch{sound=false;$('snd').textContent='Máy không phát được';return}$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Tắt âm thanh':'Bật âm thanh';if(sound&&!on)run(true);if(sound&&own)own.play().catch(()=>{})};
-if(!calm)$('snd').click();
 document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():sound&&A.resume()});
 
 /* ---------- chi phí ---------- */
