@@ -516,7 +516,7 @@ save('tn-name',by);const id=edit||'i'+Date.now().toString(36)+Math.random().toSt
 const es=new EventSource(DB+'/plan.json');const on2=ev=>{const {path,data}=JSON.parse(ev.data);const k=path.split('/').filter(Boolean);
 const put=(k,d)=>{if(!k.length)rows=d||{};else if(k.length===1){if(d===null)delete rows[k[0]];else rows[k[0]]=d}else{const r={...rows[k[0]]};if(d===null)delete r[k[1]];else r[k[1]]=d;rows[k[0]]=r}};
 if(ev.type==='put')put(k,data);else for(const q in data)put([...k,...q.split('/')],data[q]);
-const n=draw();if(!ready){ready=true;note(n?'':'Chưa ai thêm gì. Bạn mở hàng đi!')}};
+const n=draw();if(!ready){ready=true;note(n?'':'Chưa ai thêm gì. Bạn mở hàng đi!')}else if(n&&$('tn').textContent.startsWith('Chưa ai'))note('')};
 es.addEventListener('put',on2);es.addEventListener('patch',on2);es.addEventListener('cancel',()=>{es.close();note('Lịch chung đang bị khóa quyền đọc.')});
 es.onerror=()=>{ready=false;note('Mất kết nối lịch chung, đang thử lại…')}}}
 }
