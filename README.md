@@ -13,3 +13,7 @@ Bài "Việt Nam những chuyến đi" phát bằng trình phát YouTube nhúng,
 ## Video
 
 [tay-ninh-16-1.mp4](tay-ninh-16-1.mp4): hoạt cảnh chuyến đi, 92 giây, 720p, nhạc nền tạo riêng cho trang.
+
+## Lịch chung
+
+Mục "Cả nhóm thêm lịch" chỉ hiện khi `DB` ở cuối `index.html` có địa chỉ Firebase Realtime Database. Dán nội dung `firebase-rules.json` vào tab Rules của database. Ai có link trang đều đọc, thêm, sửa, xóa được lịch chung.

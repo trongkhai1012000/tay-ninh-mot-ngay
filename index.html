@@ -50,6 +50,9 @@ fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:700;padding:0;mar
 .pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:26px}#roll{background:var(--red);color:light-dark(#fff,#21151f);border:0;border-radius:10px;padding:0 20px}#got{font-weight:600;flex:1 1 240px}
 #food{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(230px,34%)),1fr));gap:30px 44px}#food h3{padding-bottom:8px;border-bottom:3px solid currentColor}#food a{display:block;padding:11px 0;text-decoration:none;border-bottom:1px solid light-dark(#0003,#fff3)}#food a b{text-decoration:underline;text-underline-offset:4px}#food span{display:block;font-size:14px}#food .hit{background:var(--bg);color:var(--ink);margin-inline:-10px;padding-inline:10px}
 .note{font-size:14px;margin-top:18px}
+#tf{display:grid;grid-template-columns:130px minmax(0,1fr) 170px auto auto;gap:12px;align-items:end;margin:18px 0 12px}#tf label{font-weight:600}#tf input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#1d2140;color-scheme:light;font:500 16px "Be Vietnam Pro",sans-serif}#ts,#tc,#tl button,#tn button{height:48px;padding:0 18px;border-radius:10px;border:2px solid #fff;background:none;color:#fff}#ts{background:#ffd02e;color:#1d2140;border:0}#ts:disabled{opacity:.6}#tc[hidden]{display:none}#team :focus-visible{outline-color:#ffd02e}
+#tn{min-height:48px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}#tl li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:14px 0;border-top:1px solid #fff5}#tl .w{overflow-wrap:anywhere;font-weight:600}#tl .w small{display:block;font-weight:400}#tl .b{display:flex;gap:8px}
+@media(max-width:760px){#tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#tf label:nth-child(2),#ts{grid-column:1/-1}#tf label:nth-child(2){order:-1}#tl li{grid-template-columns:76px minmax(0,1fr)}#tl .b{grid-column:2}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 56px}
 dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
 .chk label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.chk input{width:22px;height:22px;accent-color:#1d56a5;flex:none}
@@ -68,6 +71,10 @@ footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
 </div></div></section>
 
 <section class="band" style="padding-top:0"><div class="in"><h2>Lịch từng chặng</h2><ol id="plan"></ol></div></section>
+
+<section class="band blue" id="team" hidden><div class="in"><h2>Cả nhóm thêm lịch</h2><p>Ai có link này đều thêm, sửa, xóa được và mọi người thấy ngay. Đừng ghi số điện thoại hay thông tin riêng.</p>
+<form id="tf"><label>Giờ<input type="time" id="tt" required></label><label>Làm gì, ở đâu<input id="tx" maxlength="200" required autocomplete="off" placeholder="Ghé mua bánh tráng về làm quà"></label><label>Tên bạn<input id="tb" maxlength="30" required autocomplete="nickname"></label><button id="ts">Thêm vào lịch</button><button type="button" id="tc" hidden>Thôi sửa</button></form>
+<p id="tn" role="status">Đang tải lịch chung…</p><ol id="tl"></ol></div></section>
 
 <section class="band sun"><div class="in"><h2>Quán local để dành sẵn</h2><div class="pick"><button id="roll">Bốc quán giùm</button><p id="got" aria-live="polite">Nhóm không ai chịu quyết thì bấm nút này.</p></div><div id="food"></div><p class="note">Quán tổng hợp từ các bài review trên mạng, địa chỉ và giá có thể đã đổi. Mở bản đồ xem đánh giá mới nhất trước khi chạy tới.</p></div></section>
 
@@ -492,4 +499,25 @@ $('less').onclick=()=>{st.n=Math.max(1,st.n-1);calc()};$('more').onclick=()=>{st
 const CK=['CCCD, bằng lái và giấy tờ xe','Mã vé cáp treo đã lưu ảnh màn hình','Áo khoác mỏng','Giày dễ tháo, đi bậc thang tốt','Kem chống nắng và nón','Nước uống, mỗi người một chai','Sạc dự phòng','Tiền mặt lẻ','Thuốc say xe'],ck=load('tn-check',{});
 $('chk').innerHTML=CK.map((s,i)=>`<label><input type="checkbox" id="ck${i}" ${ck[i]?'checked':''}><span>${s}</span></label>`).join('');
 $('chk').onchange=e=>{ck[e.target.id.slice(2)]=e.target.checked;save('tn-check',ck)};
-}</script></body></html>
+// lịch chung: dán địa chỉ Firebase Realtime Database vào DB, xem README
+{const DB='',ok=/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(DB);
+if(ok){$('team').hidden=false;let rows={},edit=null,ready=false;
+const note=(m,undo)=>{$('tn').textContent=m;if(undo){const b=document.createElement('button');b.textContent='Hoàn tác';b.onclick=()=>send(undo.id,undo.v,'Đã khôi phục.');$('tn').append(b)}};
+const good=v=>v&&typeof v.time==='string'&&/^[0-2]\d:[0-5]\d$/.test(v.time)&&typeof v.text==='string'&&typeof v.by==='string';
+const send=async(id,v,msg,undo)=>{try{const r=await fetch(`${DB}/plan/${id}.json`,{method:v?'PUT':'DELETE',body:v?JSON.stringify(v):undefined,signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;note(msg,undo);return true}catch{note('Chưa lưu được. Kiểm tra mạng rồi thử lại.');return false}};
+const stopEdit=()=>{edit=null;$('ts').textContent='Thêm vào lịch';$('tc').hidden=true;$('tx').value='';$('tt').value=''};
+const draw=()=>{const a=Object.entries(rows).filter(([,v])=>good(v)).sort((x,y)=>x[1].time.localeCompare(y[1].time)||(x[1].at||0)-(y[1].at||0));
+$('tl').replaceChildren(...a.map(([id,v])=>{const li=document.createElement('li'),t=document.createElement('div'),w=document.createElement('div'),by=document.createElement('small'),b=document.createElement('div');t.className='t';t.textContent=v.time;w.className='w';w.textContent=v.text;by.textContent=v.by;w.append(by);b.className='b';
+const e=document.createElement('button'),x=document.createElement('button');e.textContent='Sửa';x.textContent='Xóa';e.setAttribute('aria-label','Sửa: '+v.text);x.setAttribute('aria-label','Xóa: '+v.text);
+e.onclick=()=>{edit=id;$('tt').value=v.time;$('tx').value=v.text;$('ts').textContent='Lưu sửa';$('tc').hidden=false;$('tx').focus()};x.onclick=()=>{if(edit===id)stopEdit();send(id,null,'Đã xóa “'+v.text+'”.',{id,v})};b.append(e,x);li.append(t,w,b);return li}));return a.length};
+$('tb').value=load('tn-name','');$('tc').onclick=()=>{stopEdit();note('')};
+$('tf').onsubmit=async e=>{e.preventDefault();const text=$('tx').value.trim(),by=$('tb').value.trim(),time=$('tt').value.slice(0,5);if(!text||!by){note('Nhập đủ nội dung và tên giúp nhé.');return}
+save('tn-name',by);const id=edit||'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);$('ts').disabled=true;if(await send(id,{time,text,by,at:(edit&&rows[edit]?.at)||Date.now()},edit?'Đã lưu.':'Đã thêm vào lịch chung.'))stopEdit();$('ts').disabled=false};
+const es=new EventSource(DB+'/plan.json');const on2=ev=>{const {path,data}=JSON.parse(ev.data);const k=path.split('/').filter(Boolean);
+const put=(k,d)=>{if(!k.length)rows=d||{};else if(k.length===1){if(d===null)delete rows[k[0]];else rows[k[0]]=d}else{const r={...rows[k[0]]};if(d===null)delete r[k[1]];else r[k[1]]=d;rows[k[0]]=r}};
+if(ev.type==='put')put(k,data);else for(const q in data)put([...k,...q.split('/')],data[q]);
+const n=draw();if(!ready){ready=true;note(n?'':'Chưa ai thêm gì. Bạn mở hàng đi!')}};
+es.addEventListener('put',on2);es.addEventListener('patch',on2);es.addEventListener('cancel',()=>{es.close();note('Lịch chung đang bị khóa quyền đọc.')});
+es.onerror=()=>{ready=false;note('Mất kết nối lịch chung, đang thử lại…')}}}
+}
+</script></body></html>
