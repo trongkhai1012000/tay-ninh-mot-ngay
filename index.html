@@ -24,12 +24,12 @@ button,.map{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;cursor:poi
 #hint{position:absolute;right:max(5vw,16px);bottom:10px;font-size:13px;font-weight:600;color:#fff;background:#1d2140cc;padding:4px 10px;border-radius:8px;pointer-events:none;transition:opacity .4s}
 #clock{z-index:1;position:absolute;left:max(5vw,16px);top:14px;font:800 46px/1 "Baloo 2",sans-serif;color:#fff;background:#1d2140;padding:10px 14px 4px;border-radius:10px;font-variant-numeric:tabular-nums}
 .ctl{background:#1d2140;color:#fff;padding:14px max(5vw,16px)}
-.ctl .in{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 18px;align-items:center}
+.ctl .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center}
 #play{background:#ffd02e;color:#1d2140;border:0;border-radius:10px;padding:0 18px;min-width:122px}
-#snd{background:none;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 16px;min-width:142px}#snd[aria-pressed=true]{background:#fff;color:#1d2140}
+#snd{display:none}#tap{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:#ffd02e;color:#1d2140;font-weight:700;padding:10px 18px;border-radius:12px;white-space:nowrap;pointer-events:none;z-index:2}#tap[hidden]{display:none}
 #seek{width:100%;height:44px;margin:0;accent-color:#ffd02e}
-#mv{grid-column:1/-1;width:min(100%,356px);height:200px;border-radius:10px;overflow:hidden;background:#000}#mv[hidden]{display:none}#mv iframe{display:block;width:100%;height:100%;border:0}
-#tune{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center;font-size:15px}#tune label,#tune a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#song{position:absolute;width:1px;height:1px;opacity:0}#tune label:focus-within{outline:3px solid #ffd02e;outline-offset:2px}
+#mv{width:min(100%,356px);height:200px;border-radius:10px;overflow:hidden;background:#000}#mv[hidden]{display:none}#mv iframe{display:block;width:100%;height:100%;border:0}
+#credit{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
 #cap{grid-column:1/-1;min-height:3.2em}#cap b{font-size:18px}
 .must{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 40px}
 .four{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(230px,34%)),1fr))}
@@ -55,11 +55,11 @@ dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
 .chk label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.chk input{width:22px;height:22px;accent-color:#1d56a5;flex:none}
 .chk input:checked+span{text-decoration:line-through;color:var(--soft)}
 footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
-@media(max-width:760px){.ctl .in{grid-template-columns:1fr 1fr}#seek{grid-column:1/-1}#plan li{grid-template-columns:minmax(0,1fr)}.t small{display:inline;margin-left:10px}.cost{grid-template-columns:minmax(0,1fr)}#clock{font-size:36px}}
+@media(max-width:760px){#plan li{grid-template-columns:minmax(0,1fr)}.t small{display:inline;margin-left:10px}.cost{grid-template-columns:minmax(0,1fr)}#clock{font-size:36px}}
 </style></head><body>
 <header class="band sun"><div class="in"><h1>Tây Ninh một ngày, ăn năm chặng</h1><p>Thứ Bảy 16/1/2027, tám đứa từ TP.HCM: ăn local từ bánh canh sáng tới chợ đêm, hoàng hôn dâng đăng trên núi Bà Đen.</p></div></header>
-<div id="stage" role="group" aria-label="Hoạt cảnh 3D chuyến đi"><svg id="sv" role="img" aria-label="Hoạt cảnh chuyến đi: xe rời Sài Gòn, ghé Trảng Bàng, Tòa Thánh, rồi cáp treo lên núi Bà Đen lúc hoàng hôn"></svg><div id="clock">07:00</div></div>
-<div class="ctl"><div class="in"><button id="play">Tạm dừng</button><button id="snd" aria-pressed="false">Bật âm thanh</button><input id="seek" type="range" min="420" max="1390" value="420" aria-label="Kéo để xem từng giờ trong ngày"><p id="cap"></p><div id="mv" hidden><div id="yt"></div></div><div id="tune"><label for="song">Dùng nhạc của bạn <input type="file" id="song" accept="audio/*"></label><a href="https://www.youtube.com/watch?v=46EjkkDo00g">Nhạc: Việt Nam những chuyến đi, Vicky Nhung (YouTube)</a><span id="tmsg" role="status"></span></div></div></div>
+<div id="stage" role="group" aria-label="Hoạt cảnh 3D chuyến đi"><svg id="sv" role="img" aria-label="Hoạt cảnh chuyến đi: xe rời Sài Gòn, ghé Trảng Bàng, Tòa Thánh, rồi cáp treo lên núi Bà Đen lúc hoàng hôn"></svg><div id="clock">07:00</div><div id="tap" role="status" hidden></div></div>
+<div class="ctl"><div class="in"><button id="play">Tạm dừng</button><button id="snd" aria-pressed="false" hidden>Bật âm thanh</button><input id="seek" type="range" min="420" max="1390" value="420" aria-label="Kéo để xem từng giờ trong ngày"><p id="cap"></p></div></div>
 
 <section class="band"><div class="in"><h2>Chốt ba việc này trước</h2><div class="must">
 <div><h3>Mua vé cáp treo</h3><p>Lấy vé khứ hồi thẳng lên đỉnh Vân Sơn, giá niêm yết tháng 1 khoảng 500.000đ/người lớn. Mua online trước để khỏi xếp hàng chiều thứ Bảy.</p></div>
@@ -92,6 +92,8 @@ footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
 <dt>Có người lớn tuổi đi cùng</dt><dd>Xuống núi ngay sau khi đặt đăng để tránh hàng dài, và ăn tối ở quán có chỗ ngồi thay vì chợ đêm.</dd>
 <dt>Đi limousine</dt><dd>Xe thường không dừng ăn ở Trảng Bàng. Ăn sáng trước khi đi, dời bánh canh sang bữa trưa ở Tây Ninh, và đặt sẵn chuyến về muộn, hoặc cắt bớt chợ đêm.</dd></dl></div>
 <div class="chk"><h2>Mang theo</h2><div id="chk"></div></div></div></section>
+
+<section class="band ctl" id="credit"><p><a href="https://www.youtube.com/watch?v=46EjkkDo00g">Nhạc: Việt Nam những chuyến đi, Vicky Nhung</a> <span id="tmsg" role="status"></span></p><div id="mv" hidden><div id="yt"></div></div></section>
 
 <footer class="band sun" style="color:var(--ink)"><div class="in"><p>Tra cứu ngày 31/12/2026. Giờ các chặng là dự kiến; các nguồn về giá vé và giờ lễ chưa hoàn toàn khớp nhau nên hãy xác nhận trước khi đi.</p>
 <p>Nguồn: <a href="https://sunworldnuibaden.com/gia-ve-cap-treo-nui-ba-den/">bảng giá cáp treo tháng 1/2027</a>, <a href="https://nuibatayninh.com/vi/le-dang-dang-nui-ba-den-moi-toi-thu-7-hang-tuan-3746">lễ dâng đăng</a>, <a href="https://badenmountain.sunworld.vn/bao-gia/">Sun World Bà Đen</a>, <a href="https://lsvn.vn/toa-thanh-tay-ninh-diem-du-lich-van-hoa-va-ton-giao-a11037.html">giờ lễ Tòa Thánh</a>, <a href="https://vnexpress.net/cam-nang-du-lich-nui-ba-den-4994626.html">cẩm nang di chuyển</a>, <a href="https://sunparadiseland.com/SunParadiseLandTayNinh/tin-tuc/top-quan-an-trang-bang-tay-ninh-ngon-nuc-tieng-32094">quán ăn Trảng Bàng</a>, <a href="https://mia.vn/cam-nang-du-lich/top-nhung-quan-an-vat-tay-ninh-ma-nhat-dinh-ban-phai-den-nem-thu-8996">ăn vặt</a>, <a href="https://sunworld.vn/vi/ba-den/check-in/cho-dem-tay-ninh">chợ đêm</a>, <a href="https://alotayninh.vn/dia-diem/gio-coffee-dessert/">Gió Coffee</a>, <a href="https://luhanhvietnam.com.vn/du-lich/quan-cafe-gan-nui-ba-den.html">cà phê gần núi</a>.</p></div></footer>
@@ -414,7 +416,7 @@ function make3(){
 window.__shot=(tt,w)=>{on=true;t=tt;clockW=w;draw();on=false};const lab=()=>$('play').textContent=on?'Tạm dừng':t>=1390?'Xem lại':'Chạy tiếp';
 function tick(now){if(!on)return;const d=Math.max(0,Math.min(60,now-last));last=now;clockW+=d/1000;t+=rate(t)*d;if(t>=1390){t=1390;on=false;lab()}draw();requestAnimationFrame(tick)}
 const run=v=>{if(on===v)return;on=v;if(v){if(t>=1390){t=420;cx=null;V3first=true}last=performance.now();requestAnimationFrame(tick)}lab()};
-$('play').onclick=()=>run(!on);$('seek').oninput=e=>{run(false);t=+e.target.value;draw(1);lab()};
+$('play').onclick=()=>{if(!on&&!sound)setTimeout(()=>{if(on&&!sound)$('snd').click()},0);run(!on)};$('seek').oninput=e=>{run(false);t=+e.target.value;draw(1);lab()};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;t=P[b.dataset.i][0]+3;draw(1);$('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});if(!calm)run(true)};
 const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting});io.observe($('stage'));
@@ -454,23 +456,28 @@ function step(at){
  if(t>1100&&i%4===0)for(let k=0;k<4;k++)tone(4300,at+k*.045,.03,.022,'sine',bus.fx);
  if(t>1052&&t<1105&&Math.random()<.4)tone(hz([91,95,98,103][Math.random()*4|0]),at,1.3,.06,'sine',bus.fx);
  beat++}
-let own=null,ownURL='';
+let own=null;
 // nhạc nền phát bằng trình phát YouTube chính thức, bắt đầu từ 0:48 và chạy theo hoạt cảnh
-const HOOK=48,secAt=x=>{let q=420,m=0;while(q<x){q+=rate(q)*50;m+=.05}return m};let yt=null,want=false,asked=0;
+const HOOK=48,secAt=x=>{let q=420,m=0;while(q<x){q+=rate(q)*50;m+=.05}return m};let yt=null,want=false,asked=0,went=false;
 const noYT=()=>{if(own===yt)own=null;yt=null;$('mv').hidden=true;$('tmsg').textContent='Không mở được bài trên YouTube ở đây, đang dùng nhạc của trang.'};
 const syncYT=()=>{if(yt&&yt.p)yt.p.seekTo(HOOK+secAt(t),true)};
 window.onYouTubeIframeAPIReady=()=>{$('mv').hidden=false;const p=new YT.Player('yt',{width:'100%',height:'100%',videoId:'46EjkkDo00g',playerVars:{start:HOOK,playsinline:1,rel:0},events:{
  onReady(){yt={p,get paused(){const q=p.getPlayerState();return!want||q!==1&&q!==3},play(){const n=Date.now();if(!want||n-asked>2500){asked=n;if(!want)syncYT();want=true;p.setVolume(85);p.playVideo()}return Promise.resolve()},pause(){want=false;p.pauseVideo()}};if(!own)own=yt},
- onStateChange(e){if(own!==yt)return;if(e.data===1&&!(sound&&on)){want=true;if(!sound)$('snd').click();else if(!on)run(true)}else if(e.data===2&&want&&!document.hidden){want=false;if(sound)$('snd').click()}},onError:noYT}})};
+ onStateChange(e){if(own!==yt)return;if(e.data===1)went=true;else if(e.data===2&&!went)return;if(e.data===1&&!(sound&&on)){want=true;if(!sound)$('snd').click();else if(!on)run(true)}else if(e.data===2&&want&&!document.hidden){want=false;if(sound)$('snd').click()}},onError:noYT}})};
 {const c=document.createElement('script');c.src='https://www.youtube.com/iframe_api';c.async=true;c.onerror=noYT;document.head.append(c)}
 $('seek').addEventListener('change',()=>{if(own===yt&&want)syncYT()});
-$('song').onchange=e=>{const f=e.target.files[0];if(!f)return;own?.pause();if(ownURL)URL.revokeObjectURL(ownURL);ownURL=URL.createObjectURL(f);own=new Audio(ownURL);own.loop=true;own.volume=.8;const bad=()=>{own=null;$('tmsg').textContent='Không đọc được file này, thử file MP3 khác.'};own.onerror=bad;$('mv').hidden=true;$('tmsg').textContent='Đang dùng: '+f.name;if(!sound)$('snd').click();else if(!on)run(true);own.play().catch(()=>{});};
+// tự bật nhạc; trình duyệt chặn thì bật ở lần chạm đầu tiên
+let touched=0,quiet=0;const heard=()=>A&&A.state==='running'&&(!own||!own.paused);
+const wake=()=>{if(!sound||!on||heard())return;touched=touched||Date.now();A?.resume();if(own&&own.paused){if(own===yt)want=false;own.play().catch(()=>{})}};
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
+const watch=setInterval(()=>{const z=$('tap');if(!sound||!on||heard()){quiet=0;z.hidden=true;return}if(++quiet<4)return;z.textContent=touched&&own===yt&&Date.now()-touched>2500?'Chạm khung nhạc ở cuối trang':'Chạm vào màn hình để có nhạc';z.hidden=false},500);
 const metro=setInterval(()=>{if(own){const pl=sound&&on&&!document.hidden;if(pl&&own.paused)own.play().catch(()=>{});else if(!pl&&!own.paused)own.pause()}if(!A||!bus.all)return;const now=A.currentTime,go=(g,v)=>g.gain.setTargetAtTime(v,now,.18),live=sound&&on;
  go(bus.all,live?(own?.45:.85):0);go(bus.mus,own?0:.5);go(bus.send,own?0:.3);if(!live){nextT=0;return}
  const mv=moving(),eat=(t>=502&&t<548)||(t>=774&&t<923)||(t>=1182&&t<1259);
  go(bus.road,mv?.3:0);go(bus.motor,mv?.12:0);go(bus.crowd,eat?.09:t>969&&t<1142?.035:0);go(bus.wind,t>944&&t<1163?.12:0);
  const len=(t>=612&&t<755)||(t>=1050&&t<1175)?.27:.19;if(nextT<now)nextT=now+.05;while(nextT<now+.22){step(nextT);nextT+=len}},70);
 $('snd').onclick=()=>{try{if(!A)setup();A.resume();sound=!sound}catch{sound=false;$('snd').textContent='Máy không phát được';return}$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Tắt âm thanh':'Bật âm thanh';if(sound&&!on)run(true);if(sound&&own)own.play().catch(()=>{})};
+if(!calm)$('snd').click();
 document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():sound&&A.resume()});
 
 /* ---------- chi phí ---------- */
