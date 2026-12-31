@@ -28,6 +28,7 @@ button,.map{font:600 16px "Be Vietnam Pro",sans-serif;min-height:44px;cursor:poi
 #play{background:#ffd02e;color:#1d2140;border:0;border-radius:10px;padding:0 18px;min-width:122px}
 #snd{background:none;color:#fff;border:2px solid #fff;border-radius:10px;padding:0 16px;min-width:142px}#snd[aria-pressed=true]{background:#fff;color:#1d2140}
 #seek{width:100%;height:44px;margin:0;accent-color:#ffd02e}
+#mv{grid-column:1/-1;width:min(100%,356px);height:200px;border-radius:10px;overflow:hidden;background:#000}#mv[hidden]{display:none}#mv iframe{display:block;width:100%;height:100%;border:0}
 #tune{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center;font-size:15px}#tune label,#tune a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#song{position:absolute;width:1px;height:1px;opacity:0}#tune label:focus-within{outline:3px solid #ffd02e;outline-offset:2px}
 #cap{grid-column:1/-1;min-height:3.2em}#cap b{font-size:18px}
 .must{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 40px}
@@ -58,9 +59,7 @@ footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
 </style></head><body>
 <header class="band sun"><div class="in"><h1>Tây Ninh một ngày, ăn năm chặng</h1><p>Thứ Bảy 16/1/2027, tám đứa từ TP.HCM: ăn local từ bánh canh sáng tới chợ đêm, hoàng hôn dâng đăng trên núi Bà Đen.</p></div></header>
 <div id="stage" role="group" aria-label="Hoạt cảnh 3D chuyến đi"><svg id="sv" role="img" aria-label="Hoạt cảnh chuyến đi: xe rời Sài Gòn, ghé Trảng Bàng, Tòa Thánh, rồi cáp treo lên núi Bà Đen lúc hoàng hôn"></svg><div id="clock">07:00</div></div>
-<div class="ctl"><div class="in"><button id="play">Tạm dừng</button><button id="snd" aria-pressed="false">Bật âm thanh</button><input id="seek" type="range" min="420" max="1390" value="420" aria-label="Kéo để xem từng giờ trong ngày"><p id="cap"></p><div id="tune"><label for="song">Dùng nhạc của bạn <input type="file" id="song" accept="audio/*"></label><a href="https://www.youtube.com/watch?v=46EjkkDo00g">Mở bài hát nhóm chọn trên YouTube</a><span id="tmsg" role="status"></span></div></div></div>
-
-<section class="band sun"><div class="in"><h2>Bản video 92 giây</h2><video controls playsinline preload="metadata" poster="poster.jpg" src="tay-ninh-16-1.mp4" style="display:block;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;background:#1d2140"></video></div></section>
+<div class="ctl"><div class="in"><button id="play">Tạm dừng</button><button id="snd" aria-pressed="false">Bật âm thanh</button><input id="seek" type="range" min="420" max="1390" value="420" aria-label="Kéo để xem từng giờ trong ngày"><p id="cap"></p><div id="mv" hidden><div id="yt"></div></div><div id="tune"><label for="song">Dùng nhạc của bạn <input type="file" id="song" accept="audio/*"></label><a href="https://www.youtube.com/watch?v=46EjkkDo00g">Nhạc: Việt Nam những chuyến đi, Vicky Nhung (YouTube)</a><span id="tmsg" role="status"></span></div></div></div>
 
 <section class="band"><div class="in"><h2>Chốt ba việc này trước</h2><div class="must">
 <div><h3>Mua vé cáp treo</h3><p>Lấy vé khứ hồi thẳng lên đỉnh Vân Sơn, giá niêm yết tháng 1 khoảng 500.000đ/người lớn. Mua online trước để khỏi xếp hàng chiều thứ Bảy.</p></div>
@@ -394,7 +393,7 @@ function make3(){
   const [gx,gy]=key(CAB,t);cabin.position.copy(cPos(gx,gy));const ride=up&&!top;cabin.rotation.z=ride?Math.sin(w*3)*.09:0;inside.forEach(([c,i])=>{c.g.visible=ride;if(ride)pose(c,'ride',w,i)});mk.visible=t>940&&t<968;mk.rotation.z=Math.sin(w*5)*.45;
   fly.forEach(([g,o])=>{const f=(w*.05+o)%1,[a,d]=key([[0,...cab[0]],[.6,...cab[1]],[1,...cab[2]]],f);g.position.copy(cPos(a,d));g.position.z-=.9;g.rotation.z=Math.sin(w*2+o*9)*.05});
   // nhóm bạn
-  crew3.visible=!!stop;if(stop){if(top)crew3.position.set(111.4,TOP,-10.7);else crew3.position.set(stop[2]/40,0,stop[2]===2060?2.2:1);crew3.scale.setScalar(top?.8:1);const m=stop[2]===2060?'calm':top?(t<1046?'pose':'calm'):stop[2]===340?'pose':stop[2]===1757?'dance':'eat';gang.forEach((c,i)=>{pose(c,m,w,i);c.g.rotation.y=m==='calm'?(top?2.6-i*.12:Math.PI-.5+i*.1):Math.sin(w*1.5+i)*.25})}
+  crew3.visible=!!stop;if(stop){if(top)crew3.position.set(111.4,TOP,-10.7);else crew3.position.set(stop[2]/40,0,stop[2]===2060?2.2:1.8);crew3.scale.setScalar(top?.8:1);const m=stop[2]===2060?'calm':top?(t<1046?'pose':'calm'):stop[2]===340?'pose':stop[2]===1757?'dance':'eat';gang.forEach((c,i)=>{pose(c,m,w,i);c.g.rotation.y=m==='calm'?(top?2.6-i*.12:Math.PI-.5+i*.1):Math.sin(w*1.5+i)*.25})}
   // đêm
   stM.emissiveIntensity=n*.38;lStat.intensity=n*1.5;lMkt.intensity=n*1.7;lMkt.color.setHSL((w*.22)%1,.9,.62);lTmp.intensity=n*1.2;starM.opacity=cl01((t-1080)/45);stars3.position.x=cam.position.x*.9;
   const lo=cl01((t-1052)/4);lans.visible=t>1052;glowM.opacity=t>1052?.85:0;let shown=0;for(let i=0;i<L;i++){const a=cl01((t-1052-i*.5)/5);if(a>0)shown++;O.position.set(lp[i][0],TOP+.24+Math.sin(w*2+lp[i][2])*.04,lp[i][1]);O.scale.set(a||.001,(a||.001)*1.3,a||.001);O.rotation.set(0,w*.5+i,0);O.updateMatrix();lans.setMatrixAt(i,O.matrix)}O.rotation.set(0,0,0);lans.instanceMatrix.needsUpdate=true;glowG.geometry.setDrawRange(0,shown);
@@ -456,13 +455,22 @@ function step(at){
  if(t>1052&&t<1105&&Math.random()<.4)tone(hz([91,95,98,103][Math.random()*4|0]),at,1.3,.06,'sine',bus.fx);
  beat++}
 let own=null,ownURL='';
-$('song').onchange=e=>{const f=e.target.files[0];if(!f)return;own?.pause();if(ownURL)URL.revokeObjectURL(ownURL);ownURL=URL.createObjectURL(f);own=new Audio(ownURL);own.loop=true;own.volume=.8;const bad=()=>{own=null;$('tmsg').textContent='Không đọc được file này, thử file MP3 khác.'};own.onerror=bad;$('tmsg').textContent='Đang dùng: '+f.name;if(!sound)$('snd').click();else if(!on)run(true);own.play().catch(()=>{});};
+// nhạc nền phát bằng trình phát YouTube chính thức, bắt đầu từ 0:48 và chạy theo hoạt cảnh
+const HOOK=48,secAt=x=>{let q=420,m=0;while(q<x){q+=rate(q)*50;m+=.05}return m};let yt=null,want=false,asked=0;
+const noYT=()=>{if(own===yt)own=null;yt=null;$('mv').hidden=true;$('tmsg').textContent='Không mở được bài trên YouTube ở đây, đang dùng nhạc của trang.'};
+const syncYT=()=>{if(yt&&yt.p)yt.p.seekTo(HOOK+secAt(t),true)};
+window.onYouTubeIframeAPIReady=()=>{$('mv').hidden=false;const p=new YT.Player('yt',{width:'100%',height:'100%',videoId:'46EjkkDo00g',playerVars:{start:HOOK,playsinline:1,rel:0},events:{
+ onReady(){yt={p,get paused(){const q=p.getPlayerState();return!want||q!==1&&q!==3},play(){const n=Date.now();if(!want||n-asked>2500){asked=n;if(!want)syncYT();want=true;p.setVolume(85);p.playVideo()}return Promise.resolve()},pause(){want=false;p.pauseVideo()}};if(!own)own=yt},
+ onStateChange(e){if(own!==yt)return;if(e.data===1&&!(sound&&on)){want=true;if(!sound)$('snd').click();else if(!on)run(true)}else if(e.data===2&&want&&!document.hidden){want=false;if(sound)$('snd').click()}},onError:noYT}})};
+{const c=document.createElement('script');c.src='https://www.youtube.com/iframe_api';c.async=true;c.onerror=noYT;document.head.append(c)}
+$('seek').addEventListener('change',()=>{if(own===yt&&want)syncYT()});
+$('song').onchange=e=>{const f=e.target.files[0];if(!f)return;own?.pause();if(ownURL)URL.revokeObjectURL(ownURL);ownURL=URL.createObjectURL(f);own=new Audio(ownURL);own.loop=true;own.volume=.8;const bad=()=>{own=null;$('tmsg').textContent='Không đọc được file này, thử file MP3 khác.'};own.onerror=bad;$('mv').hidden=true;$('tmsg').textContent='Đang dùng: '+f.name;if(!sound)$('snd').click();else if(!on)run(true);own.play().catch(()=>{});};
 const metro=setInterval(()=>{if(own){const pl=sound&&on&&!document.hidden;if(pl&&own.paused)own.play().catch(()=>{});else if(!pl&&!own.paused)own.pause()}if(!A||!bus.all)return;const now=A.currentTime,go=(g,v)=>g.gain.setTargetAtTime(v,now,.18),live=sound&&on;
- go(bus.all,live?.85:0);go(bus.mus,own?0:.5);go(bus.send,own?0:.3);if(!live){nextT=0;return}
+ go(bus.all,live?(own?.45:.85):0);go(bus.mus,own?0:.5);go(bus.send,own?0:.3);if(!live){nextT=0;return}
  const mv=moving(),eat=(t>=502&&t<548)||(t>=774&&t<923)||(t>=1182&&t<1259);
  go(bus.road,mv?.3:0);go(bus.motor,mv?.12:0);go(bus.crowd,eat?.09:t>969&&t<1142?.035:0);go(bus.wind,t>944&&t<1163?.12:0);
  const len=(t>=612&&t<755)||(t>=1050&&t<1175)?.27:.19;if(nextT<now)nextT=now+.05;while(nextT<now+.22){step(nextT);nextT+=len}},70);
-$('snd').onclick=()=>{try{if(!A)setup();A.resume();sound=!sound}catch{sound=false;$('snd').textContent='Máy không phát được';return}$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Tắt âm thanh':'Bật âm thanh';if(sound&&!on)run(true)};
+$('snd').onclick=()=>{try{if(!A)setup();A.resume();sound=!sound}catch{sound=false;$('snd').textContent='Máy không phát được';return}$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Tắt âm thanh':'Bật âm thanh';if(sound&&!on)run(true);if(sound&&own)own.play().catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():sound&&A.resume()});
 
 /* ---------- chi phí ---------- */

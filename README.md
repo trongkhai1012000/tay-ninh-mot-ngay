@@ -6,6 +6,10 @@ Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. C�
 
 Giá vé, giờ lễ và địa chỉ quán tra cứu ngày 31/12/2026, cần xác nhận lại trước khi đi.
 
+## Nhạc
+
+Bài "Việt Nam những chuyến đi" phát bằng trình phát YouTube nhúng, không có file nhạc trong repo. Không mở được YouTube thì trang dùng nhạc tự tạo.
+
 ## Video
 
 [tay-ninh-16-1.mp4](tay-ninh-16-1.mp4): hoạt cảnh chuyến đi, 92 giây, 720p, nhạc nền tạo riêng cho trang.
